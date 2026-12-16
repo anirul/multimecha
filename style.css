@@ -6,7 +6,23 @@ header {top:16px} aside {bottom:38px;max-width:calc(100vw - 32px)}
 small {color:#a5ebc8;letter-spacing:.15em;font: bold 12px monospace}
 h1 {margin:5px 0 10px;font-size:23px}
 p {margin:6px 0 10px}
-button {background:#22383d;color:#f1fffa;border:1px solid #60817c;border-radius:4px;padding:8px 12px;cursor:pointer;min-height:42px}
+button,select {background:#22383d;color:#f1fffa;border:1px solid #60817c;border-radius:4px;padding:8px 12px;cursor:pointer;min-height:42px}
+.toolbar {display:flex;align-items:center;justify-content:space-between;gap:16px}
+dialog {width:min(420px,85vw);box-sizing:border-box;padding:22px;background:#0e1c22;color:#ecf8f4;border:1px solid #60817c;border-radius:6px;line-height:1.45}
+dialog::backdrop {background:#031115b8}
+dialog h2 {margin:0;color:#a5ebc8}
+dialog ol {padding-left:22px}
+dialog li {margin-bottom:10px}
+dialog form {text-align:right}
+@media (max-width:380px), (max-height:550px) {
+  header,aside {left:8px;padding:8px 10px}
+  header {top:8px}
+  button,select {padding:6px 8px;min-height:36px}
+  h1 {font-size:18px;margin:3px 0 6px}
+}
+@media (orientation:landscape) and (max-height:550px) {
+  aside {left:auto;right:8px;max-width:44vw}
+}
 button:hover,button:focus-visible {background:#344e50}
 .mech {width:32px;height:36px;filter:drop-shadow(0 1px 4px #000);pointer-events:none}
 .destination {width:14px;height:14px;border:2px dashed #f9da85;border-radius:50%;pointer-events:none}

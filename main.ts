@@ -1,9 +1,8 @@
 import maplibregl, { LngLat, Marker, type StyleSpecification } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import './style.css'
+import { labelDrone, showMission, showSector, showStatus, translate } from './language'
 
-const status = document.querySelector<HTMLElement>('#status')!
-const sector = document.querySelector<HTMLElement>('#sector')!
 const locate = document.querySelector<HTMLButtonElement>('#locate')!
 const demo = new LngLat(8.5417, 47.3769)
 const style: StyleSpecification = {
@@ -21,13 +20,12 @@ const style: StyleSpecification = {
 function start() {
   const map = new maplibregl.Map({container:'map', style, center:demo, zoom:16, maxZoom:20})
   map.addControl(new maplibregl.NavigationControl({showCompass:false}), 'top-right')
-  map.on('error', () => {status.textContent = 'Chargement de la carte interrompu. Vérifiez la connexion.'})
+  map.on('error', () => showStatus('mapError'))
   const icon = document.createElement('div')
   icon.className = 'mech'
+  icon.setAttribute('aria-hidden', 'true')
   icon.innerHTML = '<svg viewBox="0 0 32 36" aria-label="Mech"><g fill="#9bf7be" stroke="#102521" stroke-width="2"><path d="M9 20h6v13H6v-6zm8 0h6l3 7v6h-9z"/><path d="M8 9l8-6 8 6-2 14H10z"/><path d="M2 10h6v13H2zm22 0h6v13h-6z"/></g><path fill="#173c47" d="M11 10h10l-2 5h-6z"/></svg>'
   const mech = new Marker({element:icon}).setLngLat(demo).addTo(map)
-  const mission = document.querySelector<HTMLElement>('#mission')!
-  const orders = document.querySelector<HTMLElement>('#orders')!
   const replay = document.querySelector<HTMLButtonElement>('#replay')!
   const drones = new Set<Marker>()
   function deploy() {
@@ -36,13 +34,12 @@ function start() {
     replay.hidden = true
     const center = mech.getLngLat()
     const offsets = [[42, 22], [-94, 52], [86, -84]]
-    mission.textContent = 'ENTRAÎNEMENT · 0/3'
-    orders.textContent = 'Cliquez sur un drone à moins de 80 m pour tirer.'
+    showMission(offsets.length)
     offsets.forEach(([east, north], index) => {
       const target = document.createElement('button')
       target.className = 'drone'
       target.textContent = '✥'
-      target.setAttribute('aria-label', 'Tirer sur le drone ' + (index + 1))
+      labelDrone(target, String(index + 1))
       const drone = new Marker({element:target}).setLngLat([
         center.lng + east / (111320 * Math.max(0.01, Math.cos(center.lat * Math.PI / 180))),
         Math.min(90, Math.max(-90, center.lat + north / 111320))
@@ -52,13 +49,12 @@ function start() {
         event.stopPropagation()
         const distance = mech.getLngLat().distanceTo(drone.getLngLat())
         if (distance > 80) {
-          orders.textContent = 'Drone à ' + Math.ceil(distance) + ' m. Approchez à moins de 80 m.'
+          showMission(drones.size, distance)
           return
         }
         drone.remove()
         drones.delete(drone)
-        mission.textContent = 'ENTRAÎNEMENT · ' + (offsets.length - drones.size) + '/3'
-        orders.textContent = drones.size ? 'Touché ! Rejoignez le prochain drone.' : 'Secteur sécurisé. Mission accomplie !'
+        showMission(drones.size)
         replay.hidden = drones.size > 0
       })
     })
@@ -67,6 +63,7 @@ function start() {
   deploy()
   const reticle = document.createElement('div')
   reticle.className = 'destination'
+  reticle.setAttribute('aria-hidden', 'true')
   const destination = new Marker({element:reticle})
   let animation = 0
   function stop() {
@@ -80,14 +77,15 @@ function start() {
     const longitudeDelta = ((lngLat.lng - origin.lng + 540) % 360) - 180
     const startTime = performance.now()
     destination.setLngLat(lngLat).addTo(map)
-    status.textContent = 'Déplacement en cours…'
+    showMission(drones.size)
+    showStatus('moving')
     function advance(now:number) {
       const progress = Math.min(1, (now - startTime) / Math.max(1, travelMs))
       mech.setLngLat([origin.lng + longitudeDelta * progress, origin.lat + (lngLat.lat - origin.lat) * progress])
       if (progress < 1) animation = requestAnimationFrame(advance)
       else {
         destination.remove()
-        status.textContent = 'Position atteinte. En attente d’un ordre.'
+        showStatus('arrived')
       }
     }
     animation = requestAnimationFrame(advance)
@@ -95,7 +93,7 @@ function start() {
   document.querySelector('#focus')!.addEventListener('click', () => map.easeTo({center:mech.getLngLat(), zoom:16}))
   function requestLocation() {
     if (!navigator.geolocation) {
-      status.textContent = 'GPS indisponible. Le secteur de démonstration est jouable.'
+      showStatus('noGps')
       return
     }
     locate.disabled = true
@@ -105,11 +103,11 @@ function start() {
       mech.setLngLat(position)
       deploy()
       map.jumpTo({center:position, zoom:16})
-      sector.textContent = 'Secteur GPS'
-      status.textContent = 'Touchez la carte pour déplacer le mech.'
+      showSector('gps')
+      showStatus('move')
       locate.disabled = false
     }, () => {
-      status.textContent = 'GPS indisponible. Touchez la carte pour jouer ici.'
+      showStatus('noGps')
       locate.disabled = false
     }, {enableHighAccuracy:true,timeout:8000})
   }
@@ -117,6 +115,7 @@ function start() {
   requestLocation()
 }
 try { start() } catch (error) {
-  status.textContent = 'Impossible d’initialiser la carte. Vérifiez la prise en charge de WebGL.'
+  showStatus('initError')
   console.error(error)
 }
+translate()
