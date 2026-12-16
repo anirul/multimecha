@@ -66,16 +66,52 @@ const french: typeof english = {
   attribution: 'Afficher ou masquer les crédits de la carte'
 }
 
+const german: typeof english = {
+  language: 'Sprache',
+  zurich: 'Sektor Zürich',
+  gps: 'GPS-Sektor',
+  locate: 'Standort verwenden',
+  help: 'Hilfe',
+  focus: 'Mech zentrieren',
+  replay: 'Nochmal spielen',
+  guideTitle: 'So spielst du',
+  objective: 'Zerstöre mit deinem grünen Mech alle drei orangefarbenen Drohnen.',
+  locationHelp: 'Gib deinen Standort frei, um in deiner Nähe zu spielen. Wenn du ablehnst, startest du in Zürich. Die Karte braucht eine Internetverbindung.',
+  moveHelp: 'Klicke oder tippe auf den Boden, um deinen Mech zu bewegen. Wähle ein neues Ziel, um die Richtung zu ändern.',
+  cameraHelp: 'Ziehe die Karte, um sie zu verschieben. Mit + und − kannst du zoomen. Mit „Mech zentrieren“ findest du deinen Mech wieder.',
+  shootHelp: 'Klicke oder tippe auf eine Drohne in höchstens 80 m Entfernung, um zu feuern. Ist sie zu weit weg, geh näher heran und versuche es erneut.',
+  replayHelp: 'Wähle nach dem letzten Treffer „Nochmal spielen“. Dann erscheinen drei neue Drohnen rund um deinen Mech.',
+  close: 'Schliessen',
+  training: 'TRAINING',
+  shoot: 'Tippe zum Feuern auf eine Drohne in bis zu 80 m Entfernung.',
+  tooFar: meters => `Drohne ${meters} m entfernt. Geh auf 80 m heran.`,
+  hit: 'Treffer! Weiter zur nächsten Drohne.',
+  complete: 'Sektor gesichert. Mission erfüllt!',
+  move: 'Klicke oder tippe auf die Karte, um deinen Mech zu bewegen.',
+  moving: 'Mech unterwegs…',
+  arrived: 'Ziel erreicht. Warte auf Befehle.',
+  noGps: 'Standort nicht verfügbar. Tippe auf die Karte, um hier zu spielen.',
+  mapError: 'Karte konnte nicht geladen werden. Prüfe deine Internetverbindung.',
+  initError: 'Karte konnte nicht gestartet werden. Prüfe, ob dein Browser WebGL unterstützt.',
+  map: 'Einsatzkarte',
+  drone: 'Feuern auf Drohne',
+  zoomIn: 'Vergrössern',
+  zoomOut: 'Verkleinern',
+  attribution: 'Kartennachweise ein- oder ausblenden'
+}
+
+const translations = new Map([['en', english], ['fr', french], ['de', german]])
 const language = document.querySelector<HTMLSelectElement>('#language')!
 const storageKey = 'multimecha.language'
 try {
-  if (localStorage.getItem(storageKey) === 'fr') language.value = 'fr'
+  const saved = localStorage.getItem(storageKey)
+  if (saved && translations.has(saved)) language.value = saved
 } catch {
   // Browsers can restrict storage when opening the standalone file.
 }
 
 function messages() {
-  return language.value === 'fr' ? french : english
+  return translations.get(language.value) ?? english
 }
 
 type Status = 'move' | 'moving' | 'arrived' | 'noGps' | 'mapError' | 'initError'

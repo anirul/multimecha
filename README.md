@@ -1,8 +1,8 @@
 # MultiMecha
 
-[Play in your browser](https://anirul.github.io/multimecha/) · [Download the game](https://github.com/anirul/multimecha/releases/latest/download/MultiMecha.zip) · [Français](#français)
+[Play in your browser](https://anirul.github.io/multimecha/) · [Download the game](https://github.com/anirul/multimecha/releases/latest/download/MultiMecha.zip) · [Français](#français) · [Deutsch](#deutsch)
 
-Pilot a mech in your neighborhood or explore Zurich. Switch between **English** and **Français** at the top left. Open **Help** for the controls during a mission.
+Pilot a mech in your neighborhood or explore Zurich. Choose **English**, **Français** or **Deutsch** at the top left. Open **Help** for the controls during a mission.
 
 To play the downloaded version, extract the ZIP and open **index.html** in a WebGL 2 browser. The map requires an internet connection.
 
@@ -37,3 +37,24 @@ La partie est solo. Le navigateur demande les tuiles du secteur affiché à [Ope
 ### Développement
 
 Avec Node.js 24 et pnpm 11, exécutez `pnpm install --frozen-lockfile` puis `pnpm dev`. La commande `pnpm build` génère dans `dist/` le fichier HTML autonome et la licence de MapLibre à distribuer ensemble.
+
+## Deutsch
+
+[Im Browser spielen](https://anirul.github.io/multimecha/) · [Spiel herunterladen](https://github.com/anirul/multimecha/releases/latest/download/MultiMecha.zip)
+
+Steuere einen Mech durch dein Viertel oder erkunde Zürich. Wähle oben links **Deutsch** und öffne die **Hilfe**, um die Steuerung nachzulesen.
+
+Entpacke für die Download-Version die ZIP-Datei und öffne **index.html** in einem Browser mit WebGL 2. Die Karte braucht eine Internetverbindung.
+
+### Trainingsmission
+
+1. Gib deinen Standort frei, um in deiner Nähe zu spielen. Wenn du ablehnst, startest du in Zürich.
+2. Klicke oder tippe auf den Boden, um deinen Mech zu bewegen. Ziehe die Karte, um die Umgebung zu erkunden.
+3. Nähere dich jeder orangefarbenen Drohne auf 80 m oder weniger. Klicke oder tippe auf die Drohne, um zu feuern.
+4. Mit **Nochmal spielen** startest du nach dem dritten Treffer eine neue Mission rund um deinen Mech.
+
+In dieser Demo spielst du allein. Dein Browser lädt Kartenkacheln für den sichtbaren Bereich von [OpenFreeMap](https://openfreemap.org/). Das Spiel verwendet [MapLibre GL JS](https://maplibre.org/), [OpenMapTiles](https://openmaptiles.org/) und Daten von [© OpenStreetMap](https://www.openstreetmap.org/copyright).
+
+### Entwicklung
+
+Mit Node.js 24 und pnpm 11 führst du zuerst `pnpm install --frozen-lockfile` und dann `pnpm dev` aus. Mit `pnpm build` erstellst du im Ordner `dist/` die HTML-Datei und die MapLibre-Lizenz. Gib beide Dateien zusammen weiter.
