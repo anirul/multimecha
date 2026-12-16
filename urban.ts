@@ -79,11 +79,17 @@ export function startUrban(map: GameMap, marker: Marker) {
   const reach = pin(map, home, 'ring reach')
   const waypoint = pin(map, home, 'destination')
   waypoint.remove()
+  const route = document.createElement('div')
+  route.className = 'route'
+  route.hidden = true
+  map.getCanvasContainer().append(route)
   const entities = new Set<Entity>()
   let player: Mech | undefined
   let target: Entity | undefined
   let destination: LngLat | undefined
   let collecting: Entity | undefined
+  let moveNotice: 'ready' | 'outside' | 'arrived' = 'ready'
+  let needsHack = false
   let active = [0]
   let firing = false
   let kills = 0
@@ -157,7 +163,19 @@ export function startUrban(map: GameMap, marker: Marker) {
     destination = undefined
     collecting = undefined
     waypoint.remove()
+    route.hidden = true
   }
+
+  function drawRoute() {
+    if (!destination) return
+    const start = map.project(marker.getLngLat())
+    const end = map.project(destination)
+    const angle = Math.atan2(end.y - start.y, end.x - start.x)
+    route.style.width = start.dist(end) + 'px'
+    route.style.transform = `translate(${start.x}px, ${start.y}px) rotate(${angle}rad)`
+    route.hidden = false
+  }
+  map.on('move', drawRoute)
 
   function reset(lost = false) {
     for (const entity of entities) entity.marker.remove()
@@ -169,6 +187,8 @@ export function startUrban(map: GameMap, marker: Marker) {
     pilot.setLngLat(home)
     boundary.setLngLat(home)
     player = undefined
+    needsHack = false
+    moveNotice = 'ready'
     target = undefined
     active = [0]
     firing = false
@@ -194,30 +214,37 @@ export function startUrban(map: GameMap, marker: Marker) {
   }
 
   function move(point: LngLat, pickup?: Entity) {
-    if (!player) return
-    if (home.distanceTo(point) > player.radius + 0.01) {
-      log('limit', player.radius + ' m')
+    if (!player) {
+      needsHack = true
       draw()
       return
     }
+    if (home.distanceTo(point) > player.radius + 0.01) {
+      moveNotice = 'outside'
+      draw()
+      return
+    }
+    moveNotice = 'ready'
     destination = point
     collecting = pickup
-    if (pickup) log(nameOf(pickup), '← ' + Math.ceil(marker.getLngLat().distanceTo(point)) + ' m')
     waypoint.setLngLat(point).addTo(map)
+    draw()
   }
   map.on('click', event => move(event.lngLat))
 
   function interact(entity: Entity) {
     const point = entity.marker.getLngLat()
     if (!player) {
-      if (entity.kind !== 'hack' || point.distanceTo(home) > 50) return
+      if (entity.kind !== 'hack' || point.distanceTo(home) > 50) {
+        needsHack = true
+        return
+      }
       player = new Mech('common', true)
       remove(entity)
       marker.setLngLat(point)
       marker.getElement().hidden = false
       locate.hidden = true
       focus.hidden = false
-      log('ready')
       return
     }
     if (entity.unit) {
@@ -307,6 +334,7 @@ export function startUrban(map: GameMap, marker: Marker) {
       marker.setLngLat(point)
       if (point === destination) {
         if (collecting) collect(collecting, player)
+        moveNotice = 'arrived'
         stopMoving()
       }
     }
@@ -331,7 +359,7 @@ export function startUrban(map: GameMap, marker: Marker) {
       if (entity.hostile) retaliate(entity, unit, player, distance, dt)
       if (player.layer < 0) {
         reset(true)
-        map.easeTo({center:home, zoom:17.2})
+        map.easeTo({center:home})
         return
       }
     }
@@ -367,6 +395,7 @@ export function startUrban(map: GameMap, marker: Marker) {
 
   function draw() {
     rings()
+    drawRoute()
     for (const entity of entities) {
       const el = entity.marker.getElement()
       el.classList.toggle('selected', entity === target)
@@ -374,7 +403,9 @@ export function startUrban(map: GameMap, marker: Marker) {
       el.hidden = !!player && marker.getLngLat().distanceTo(entity.marker.getLngLat()) > player.scan
     }
     if (!player) {
-      display(readout, `<small>Urban Warrior · ${t('kills')} ${kills}</small><p>${t('start')}</p>`)
+      display(readout, `<small>Urban Warrior · ${t('kills')} ${kills}</small>
+        <p role="status">${t(needsHack ? 'locked' : 'start')}</p>
+        <button id="hackMech">${t('hackMech')}</button>`)
       display(weapons, '')
       display(actions, '')
       display(belt, '')
@@ -393,7 +424,14 @@ export function startUrban(map: GameMap, marker: Marker) {
           <strong class="tone${layer}">${t(layers[layer])} ${Math.ceil(target.unit.hp[layer])}/${target.unit.max[layer]}</strong>
           ${hint}</div>`
       }
-      display(readout, top + health(mech, time) + info)
+      let movement = t(moveNotice)
+      if (destination) {
+        const meters = Math.ceil(marker.getLngLat().distanceTo(destination))
+        const label = collecting ? ' → ' + t(nameOf(collecting)) : ''
+        movement = t('moving') + label + ' · ' + meters + ' m'
+      }
+      if (moveNotice === 'outside') movement = t('outside') + ' · ' + mech.radius + ' m'
+      display(readout, top + `<div class="movement">${movement}</div>` + health(mech, time) + info)
       display(weapons, mech.guns.map((g, i) => gunButton(mech, g, i, distance)).join(''))
       display(actions, `<button id="fire" ${!target || !active.length ? 'disabled' : ''}>${t(firing ? 'cease' : 'fire')}</button>
         <button id="openBag">${t('bag')} · ${mech.bag.length}/${mech.capacity}</button>`)
@@ -414,7 +452,15 @@ export function startUrban(map: GameMap, marker: Marker) {
 
   battle.onclick = event => {
     const button = (event.target as Element).closest('button')
-    if (!button || !player) return
+    if (!button) return
+    if (!player) {
+      const available = Array.from(entities).find(entity => entity.kind === 'hack')
+      if (button.id === 'hackMech' && available) {
+        interact(available)
+        draw()
+      }
+      return
+    }
     if (button.id === 'openBag') {
       selected = 0
       inventory()

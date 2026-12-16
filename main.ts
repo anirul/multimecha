@@ -26,7 +26,10 @@ function start() {
   updateMode()
   document.querySelector('#language')!.addEventListener('change', updateMode)
   mode.onclick = () => { location.search = urban ? '?mode=training' : '?mode=urban' }
-  const map = new maplibregl.Map({container:'map', style, center:demo, zoom:urban ? 17.2 : 16, maxZoom:20})
+  const map = new maplibregl.Map({
+    container: 'map', style, center: demo, zoom: urban ? 17.2 : 16, maxZoom: 20,
+    doubleClickZoom: false
+  })
   map.addControl(new maplibregl.NavigationControl({showCompass:false}), 'top-right')
   translate()
   map.on('error', () => showStatus('mapError'))
@@ -102,7 +105,7 @@ function start() {
     }
     animation = requestAnimationFrame(advance)
   })
-  document.querySelector('#focus')!.addEventListener('click', () => map.easeTo({center:mech.getLngLat(), zoom:session ? 17.2 : 16}))
+  document.querySelector('#focus')!.addEventListener('click', () => map.easeTo({center:mech.getLngLat()}))
   function requestLocation() {
     if (!navigator.geolocation) {
       showStatus('noGps')

@@ -20,7 +20,11 @@
 .contact.selected {outline:2px dashed #ffbf84;border-radius:50%;z-index:2}
 .ring,.pilot {pointer-events:none;border:1px dashed #a5ebc8;border-radius:50%}
 .pilot {width:14px;height:14px;background:#a5ebc8;border:3px solid #173a32;box-shadow:0 0 0 2px white}
-.boundary {background:#8ae9bc0a}
+.boundary {background:#8ae9bc12;border-width:2px}
+.urban #hackMech {background:#9bf7be;color:#102521;font-weight:700;width:100%;min-height:42px}
+.movement {font-size:14px;margin:5px 0;color:#f9da85}
+.route {position:absolute;top:0;left:0;transform-origin:0 0;pointer-events:none;border-top:3px dashed #f9da85;filter:drop-shadow(0 1px 2px #102521)}
+.urban .destination {width:24px;height:24px;border:3px solid #f9da85;box-shadow:0 0 0 2px #102521;z-index:3}
 .reach {border:1px solid;opacity:.52}
 .health,#actions,#weapons,#belt,.slots {display:flex;gap:5px;margin-top:6px}
 .health>div,#weapons button,#actions button {flex:1;min-width:0}
