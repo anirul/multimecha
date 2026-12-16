@@ -6,6 +6,10 @@ Pilot a mech in your neighborhood or explore Zurich. Choose **English**, **Fran�
 
 To play the downloaded version, extract the ZIP and open **index.html** in a WebGL 2 browser. The map requires an internet connection.
 
+## [Urban Warrior](https://anirul.github.io/multimecha/?mode=urban)
+
+Hack the green mech and move inside the dashed circle. Select a diamond, then press **Fire**. Match your weapon color to the enemy’s current layer. Tap a wreck to collect its loot. Use **Inventory** to equip parts or repair your mech. The crowned boss calls two allies. Losing your mech starts another hacking run.
+
 ## Training mission
 
 1. Allow location access to play near you or decline to start in Zurich.
@@ -24,6 +28,10 @@ With Node.js 24 and pnpm 11, run `pnpm install --frozen-lockfile` followed by `p
 [Jouer dans le navigateur](https://anirul.github.io/multimecha/) · [Télécharger le jeu](https://github.com/anirul/multimecha/releases/latest/download/MultiMecha.zip)
 
 Pilotez un mech dans votre quartier ou à Zürich. Choisissez **Français** en haut à gauche, puis **Aide** pour consulter les commandes pendant la partie. Pour jouer depuis le ZIP, décompressez l’archive puis ouvrez **index.html** dans un navigateur compatible WebGL 2. La carte nécessite une connexion Internet.
+
+### [Urban Warrior](https://anirul.github.io/multimecha/?mode=urban)
+
+Piratez le mech vert et déplacez-vous dans le cercle en pointillés. Sélectionnez un losange, puis **Tirer**. Choisissez la couleur de l’arme selon la protection adverse. Touchez une épave pour la récupérer. Ouvrez **Inventaire** pour équiper ou réparer le mech. Le boss couronné appelle deux alliés. Si votre mech est détruit, piratez-en un autre.
 
 ### Mission d’entraînement
 
@@ -45,6 +53,10 @@ Avec Node.js 24 et pnpm 11, exécutez `pnpm install --frozen-lockfile` puis `pnp
 Steuere einen Mech durch dein Viertel oder erkunde Zürich. Wähle oben links **Deutsch** und öffne die **Hilfe**, um die Steuerung nachzulesen.
 
 Entpacke für die Download-Version die ZIP-Datei und öffne **index.html** in einem Browser mit WebGL 2. Die Karte braucht eine Internetverbindung.
+
+### [Urban Warrior](https://anirul.github.io/multimecha/?mode=urban)
+
+Hacke den grünen Mech und bewege dich im gestrichelten Kreis. Wähle eine Raute und drücke **Feuern**. Passe die Waffenfarbe an die aktuelle Schutzschicht an. Tippe auf Wracks, um sie zu bergen. Im **Inventar** kannst du deinen Mech ausrüsten und reparieren. Der Boss mit der Krone ruft zwei Helfer. Verlierst du deinen Mech, hacke einen neuen.
 
 ### Trainingsmission
 

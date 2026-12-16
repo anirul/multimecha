@@ -122,7 +122,9 @@ let rangeWarning: number | undefined
 
 export function showStatus(status: Status) {
   currentStatus = status
-  document.querySelector('#status')!.textContent = messages()[status]
+  const element = document.querySelector('#status')!
+  element.textContent = messages()[status]
+  element.toggleAttribute('data-error', status === 'mapError' || status === 'initError')
 }
 
 export function showSector(sector: 'zurich' | 'gps') {

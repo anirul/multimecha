@@ -1,0 +1,62 @@
+#mode {display:block;width:100%;margin-bottom:6px;color:#a5ebc8}
+.urban #mission,.urban #orders,.urban #status,.urban [hidden] {display:none}
+.urban #status[data-error] {display:block;color:#ffd5a0}
+.urban header {padding:10px 12px}
+.urban h1 {font-size:17px}
+.urban aside {padding:12px;width:min(410px,calc(100vw - 24px))}
+.urban header button,.urban select,.urban aside button,#inventory button {font-size:13px;min-height:36px;padding:6px 9px}
+.urban button[aria-pressed=true],#fire:enabled {background:#244a43;border-color:#a5ebc8;box-shadow:inset 0 -2px #a5ebc8}
+.urban button:disabled {opacity:.5;cursor:default}
+.contact {padding:0;width:38px;height:38px;border:0;background:transparent;line-height:1;color:#ffbe88;filter:drop-shadow(0 1px 3px #061316)}
+.contact b {font:26px/34px "Segoe UI Symbol",sans-serif}
+.contact span:not(:empty) {position:absolute;top:32px;left:50%;transform:translateX(-50%);font:bold 11px monospace;background:#071719dd;padding:2px 4px;border-radius:3px;white-space:nowrap}
+.contact.common {color:white}
+.contact.rare {color:#df91ff}
+.contact.legendary {color:#ffda59}
+.contact.hack {color:#9effba;background:#174c3c;border:2px solid;border-radius:50%}
+.contact.crate {color:#8bd4ff}
+.contact.lore {color:#e3a9ff}
+.contact.angry b {text-shadow:0 0 8px red}
+.contact.selected {outline:2px dashed #ffbf84;border-radius:50%;z-index:2}
+.ring,.pilot {pointer-events:none;border:1px dashed #a5ebc8;border-radius:50%}
+.pilot {width:14px;height:14px;background:#a5ebc8;border:3px solid #173a32;box-shadow:0 0 0 2px white}
+.boundary {background:#8ae9bc0a}
+.reach {border:1px solid;opacity:.52}
+.health,#actions,#weapons,#belt,.slots {display:flex;gap:5px;margin-top:6px}
+.health>div,#weapons button,#actions button {flex:1;min-width:0}
+.health>div {font:12px monospace}
+.health span {display:block}
+.health meter {display:block;width:100%;height:10px}
+.health meter::-webkit-meter-optimum-value {background:currentColor}
+.health meter {color:inherit}
+.tone0 {color:#78caff}
+.tone1 {color:#ff978b}
+.tone2 {color:#91f9be}
+.target {font-size:14px;margin-top:6px}
+#weapons,.slots {flex-wrap:wrap}
+#weapons button {flex-basis:29%;padding:4px 2px;overflow-wrap:anywhere}
+#belt {overflow-x:auto}
+#belt button {white-space:nowrap;font-size:12px}
+#belt:empty,#events:empty {display:none}
+#events {font:12px/1.4 monospace;margin-top:6px;color:#bbd1ce}
+#events>div:first-child {color:white}
+#events>div:nth-child(n+3) {display:none}
+#inventory {width:min(550px,95vw);max-height:90dvh;padding:16px}
+#inventory h3 {font-size:15px;color:#a5ebc8;margin:12px 0 4px}
+#modules {padding:7px;border:1px dashed #60817c}
+#archive {display:block;margin-top:8px}
+.transmission {margin:16px 0;text-align:center;padding:38px 0;font:bold 22px monospace;color:#baffdc;background:repeating-linear-gradient(#0a2825 0 2px,#12413b 2px 4px);animation:signal 2s ease-out}
+@keyframes signal {from {opacity:0;letter-spacing:6px} to {opacity:1;letter-spacing:normal}}
+@media(max-width:700px) {
+  .urban header {top:6px;left:6px;display:flex;align-items:center;gap:4px;flex-wrap:wrap;max-width:calc(100vw - 56px);padding:6px}
+  .urban .toolbar {width:100%;gap:5px}
+  .urban h1 {display:none}
+  .urban #mode {width:auto;margin:0}
+  .urban header button {padding:4px;font-size:12px}
+  .urban aside {bottom:30px;left:6px;width:calc(100vw - 12px);padding:8px}
+  .urban #events>div:nth-child(n+2) {display:none}
+}
+@media(max-height:550px) and (orientation:landscape) {
+  .urban aside {left:auto;right:6px;max-height:70vh;overflow:auto;max-width:42vw}
+  .urban header {max-width:30vw}
+}

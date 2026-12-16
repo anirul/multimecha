@@ -2,6 +2,8 @@ import maplibregl, { LngLat, Marker, type StyleSpecification } from 'maplibre-gl
 import 'maplibre-gl/dist/maplibre-gl.css'
 import './style.css'
 import { labelDrone, showMission, showSector, showStatus, translate } from './language'
+import { startUrban } from './urban'
+import { t } from './urbanText'
 
 const locate = document.querySelector<HTMLButtonElement>('#locate')!
 const demo = new LngLat(8.5417, 47.3769)
@@ -18,17 +20,26 @@ const style: StyleSpecification = {
   ]
 }
 function start() {
-  const map = new maplibregl.Map({container:'map', style, center:demo, zoom:16, maxZoom:20})
+  const urban = new URLSearchParams(location.search).get('mode') === 'urban'
+  const mode = document.querySelector<HTMLButtonElement>('#mode')!
+  const updateMode = () => { mode.textContent = urban ? t('training') : 'Urban Warrior' }
+  updateMode()
+  document.querySelector('#language')!.addEventListener('change', updateMode)
+  mode.onclick = () => { location.search = urban ? '?mode=training' : '?mode=urban' }
+  const map = new maplibregl.Map({container:'map', style, center:demo, zoom:urban ? 17.2 : 16, maxZoom:20})
   map.addControl(new maplibregl.NavigationControl({showCompass:false}), 'top-right')
+  translate()
   map.on('error', () => showStatus('mapError'))
   const icon = document.createElement('div')
   icon.className = 'mech'
   icon.setAttribute('aria-hidden', 'true')
   icon.innerHTML = '<svg viewBox="0 0 32 36" aria-label="Mech"><g fill="#9bf7be" stroke="#102521" stroke-width="2"><path d="M9 20h6v13H6v-6zm8 0h6l3 7v6h-9z"/><path d="M8 9l8-6 8 6-2 14H10z"/><path d="M2 10h6v13H2zm22 0h6v13h-6z"/></g><path fill="#173c47" d="M11 10h10l-2 5h-6z"/></svg>'
   const mech = new Marker({element:icon}).setLngLat(demo).addTo(map)
+  const session = urban ? startUrban(map, mech) : null
   const replay = document.querySelector<HTMLButtonElement>('#replay')!
   const drones = new Set<Marker>()
   function deploy() {
+    if (session) return
     for (const drone of drones) drone.remove()
     drones.clear()
     replay.hidden = true
@@ -71,6 +82,7 @@ function start() {
     destination.remove()
   }
   map.on('click', ({lngLat}) => {
+    if (session) return
     stop()
     const origin = mech.getLngLat()
     const travelMs = origin.distanceTo(lngLat) / 20 * 1000
@@ -90,7 +102,7 @@ function start() {
     }
     animation = requestAnimationFrame(advance)
   })
-  document.querySelector('#focus')!.addEventListener('click', () => map.easeTo({center:mech.getLngLat(), zoom:16}))
+  document.querySelector('#focus')!.addEventListener('click', () => map.easeTo({center:mech.getLngLat(), zoom:session ? 17.2 : 16}))
   function requestLocation() {
     if (!navigator.geolocation) {
       showStatus('noGps')
@@ -100,9 +112,14 @@ function start() {
     navigator.geolocation.getCurrentPosition(({coords}) => {
       stop()
       const position = new LngLat(coords.longitude,coords.latitude)
+      if (session?.playing()) {
+        locate.disabled = false
+        return
+      }
       mech.setLngLat(position)
+      session?.reset()
       deploy()
-      map.jumpTo({center:position, zoom:16})
+      map.jumpTo({center:position, zoom:session ? 17.2 : 16})
       showSector('gps')
       showStatus('move')
       locate.disabled = false
@@ -115,7 +132,7 @@ function start() {
   requestLocation()
 }
 try { start() } catch (error) {
+  translate()
   showStatus('initError')
   console.error(error)
 }
-translate()
