@@ -1,0 +1,15 @@
+* {box-sizing:border-box}
+body {margin:0;background:#122229;color:#ecf8f4;font:16px "Segoe UI",sans-serif}
+#map {position:fixed;inset:0}
+header,aside {position:absolute;left:16px;background:#0e1c22f2;border:1px solid #436065;border-left:3px solid #91f9be;padding:14px 18px;border-radius:4px;box-shadow:0 4px 20px #0005}
+header {top:16px} aside {bottom:38px;max-width:calc(100vw - 32px)}
+small {color:#a5ebc8;letter-spacing:.15em;font: bold 12px monospace}
+h1 {margin:5px 0 10px;font-size:23px}
+p {margin:6px 0 10px}
+button {background:#22383d;color:#f1fffa;border:1px solid #60817c;border-radius:4px;padding:8px 12px;cursor:pointer;min-height:42px}
+button:hover,button:focus-visible {background:#344e50}
+.mech {width:32px;height:36px;filter:drop-shadow(0 1px 4px #000);pointer-events:none}
+.destination {width:14px;height:14px;border:2px dashed #f9da85;border-radius:50%;pointer-events:none}
+.drone {width:44px;height:44px;border:0;padding:0;border-radius:50%;background:transparent;color:#ffad85;font: bold 34px/1 monospace;text-shadow:0 0 3px #170c05,0 1px 7px #000;cursor:crosshair}
+.drone:hover,.drone:focus-visible {background:#412c24;color:#ffdfbb}
+#status {font-size:.85rem;color:#c3d4d2}
